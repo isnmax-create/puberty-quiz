@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>六年級青春期身心自我小測驗</title>
+<style>
+  :root {
+    --primary: #4A90E2;
+    --primary-light: #EBF4FF;
+    --girl-color: #E86A92;
+    --girl-light: #FFF0F5;
+    --mind-color: #50B89C;
+    --mind-light: #EAF8F4;
+    --bg: #F7F9FC;
+    --text: #333333;
+    --card-bg: #FFFFFF;
+  }
+  * { box-sizing: border-box; font-family: "Microsoft JhengHei", "PingFang TC", sans-serif; }
+  body { background-color: var(--bg); color: var(--text); margin: 0; padding: 16px; line-height: 1.6; }
+  .container { max-width: 680px; margin: 0 auto; background: var(--card-bg); border-radius: 20px; padding: 24px; box-shadow: 0 8px 24px rgba(0,0,0,0.06); }
+  h1 { text-align: center; font-size: 1.6rem; color: #2C3E50; margin-bottom: 8px; }
+  .subtitle { text-align: center; color: #666; font-size: 0.95rem; margin-bottom: 24px; }
+  
+  .gender-select { display: flex; gap: 16px; justify-content: center; margin-bottom: 28px; }
+  .gender-btn { flex: 1; max-width: 200px; padding: 16px; border: 3px solid #E0E6ED; border-radius: 16px; background: #FFF; font-size: 1.15rem; font-weight: bold; cursor: pointer; transition: all 0.2s; text-align: center; }
+  .gender-btn.boy.active { border-color: var(--primary); background: var(--primary-light); color: var(--primary); }
+  .gender-btn.girl.active { border-color: var(--girl-color); background: var(--girl-light); color: var(--girl-color); }
+  
+  .section { display: none; animation: fadeIn 0.4s ease; }
+  .section.visible { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  
+  .section-title { font-size: 1.25rem; font-weight: bold; padding: 10px 16px; border-radius: 12px; margin: 24px 0 16px 0; }
+  .title-boy { background: var(--primary-light); color: var(--primary); }
+  .title-girl { background: var(--girl-light); color: var(--girl-color); }
+  .title-mind { background: var(--mind-light); color: var(--mind-color); }
+  
+  .q-item { display: flex; align-items: flex-start; gap: 12px; padding: 14px; border: 2px solid #F0F2F5; border-radius: 12px; margin-bottom: 12px; cursor: pointer; transition: 0.2s; }
+  .q-item:hover { border-color: #D0D7DE; background: #FAFBFC; }
+  .q-item input[type="checkbox"] { width: 22px; height: 22px; margin-top: 2px; accent-color: #4A90E2; cursor: pointer; flex-shrink: 0; }
+  .q-text { font-size: 1.05rem; }
+  .q-title { font-weight: bold; color: #222; }
+  
+  .submit-btn { display: block; width: 100%; padding: 16px; background: #2C3E50; color: #FFF; border: none; border-radius: 14px; font-size: 1.2rem; font-weight: bold; cursor: pointer; margin-top: 28px; transition: 0.2s; }
+  .submit-btn:hover { background: #1A252F; }
+  
+  .result-box { display: none; margin-top: 28px; padding: 24px; border-radius: 16px; background: #FFFDF7; border: 2px solid #F5E6C8; animation: fadeIn 0.4s ease; }
+  .result-box h2 { margin-top: 0; color: #D97706; text-align: center; }
+  .score-badge { display: inline-block; padding: 6px 14px; border-radius: 20px; font-weight: bold; margin-bottom: 8px; }
+  .badge-body { background: #EBF4FF; color: #2B6CB0; }
+  .badge-mind { background: #EAF8F4; color: #2C7A7B; }
+  .result-card { background: #FFF; padding: 16px; border-radius: 12px; margin-bottom: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+  .reset-btn { display: block; width: 100%; padding: 12px; background: #E2E8F0; color: #4A5568; border: none; border-radius: 10px; font-size: 1rem; font-weight: bold; cursor: pointer; margin-top: 12px; }
+  .disclaimer { font-size: 0.85rem; color: #888; text-align: center; margin-top: 24px; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h1>🌱 青春期身心自我小測驗</h1>
+  <p class="subtitle">這不是考試，沒有標準答案！請先選擇你的生理性別，看看身體和心情出現了哪些小變化吧。</p>
+
+  <div class="gender-select">
+    <button class="gender-btn boy" onclick="selectGender('boy')">👦 我是男生</button>
+    <button class="gender-btn girl" onclick="selectGender('girl')">👧 我是女生</button>
+  </div>
+
+  <div id="quiz-area" class="section">
+    <div id="body-title" class="section-title">第一部分：身體的秘密訊號（生理自評 9 題）</div>
+    <div id="body-questions"></div>
+
+    <div class="section-title title-mind">第二部分：內心的小劇場（心理自評 9 題）</div>
+    <div id="mind-questions"></div>
+
+    <button class="submit-btn" onclick="calculateResult()">✨ 看看我的長大報告</button>
+  </div>
+
+  <div id="result-area" class="result-box">
+    <h2>🎉 你的專屬長大報告</h2>
+    <div class="result-card">
+      <div id="body-score-badge" class="score-badge badge-body"></div>
+      <p id="body-feedback"></p>
+    </div>
+    <div class="result-card">
+      <div id="mind-score-badge" class="score-badge badge-mind"></div>
+      <p id="mind-feedback"></p>
+    </div>
+    <button class="reset-btn" onclick="resetQuiz()">🔄 重新測驗一次</button>
+  </div>
+
+  <p class="disclaimer">※ 本測驗僅供六年級學童自我認識與衛教參考，每個人的發育時鐘快慢不同，若有健康疑問可與家長或校護老師討論。</p>
+  <p class="disclaimer">This is for informational purposes only. For medical advice or diagnosis, consult a professional. AI responses may include mistakes.</p>
+</div>
+
+<script>
+const boyQuestions = [
+  { title: "長高變快了", desc: "這一年來褲管很快變短，量身高發現長高速度明顯變快。" },
+  { title: "臉部出油或長痘", desc: "鼻子或額頭比以前容易出油，甚至開始冒出粉刺或青春痘。" },
+  { title: "氣味改變", desc: "流汗之後，身體（尤其是腋下）容易出現以前沒有的汗味或體味。" },
+  { title: "體毛出現", desc: "私密處或腋下開始長出細細軟軟的毛髮。" },
+  { title: "食量與睡眠變大", desc: "最近常覺得肚子很容易餓、食量變大，或是變得比以前愛睡覺。" },
+  { title: "睪丸變大", desc: "洗澡時發現單顆睪丸的長度大於自己「中指第一指節（約2.5公分）」。" },
+  { title: "陰囊顏色與皮膚變化", desc: "發現陰囊的顏色比以前深，皮膚也變得比較有皺摺。" },
+  { title: "聲音變低沉或破音", desc: "講話聲音開始變低沉，或講話、唱歌時偶爾會突然破音。" },
+  { title: "自然勃起或夢遺", desc: "早上起床有時會發現陰莖自然勃起，甚至睡醒時發現有夢遺現象。" }
+];
+
+const girlQuestions = [
+  { title: "長高變快了", desc: "這一年來褲管或裙子很快變短，量身高發現長高超過 6 公分以上。" },
+  { title: "臉部出油或長痘", desc: "鼻子或額頭比以前容易出油，甚至開始冒出小粉刺或青春痘。" },
+  { title: "氣味改變", desc: "流汗之後，身體（尤其是腋下）容易出現以前沒有的汗味或體味。" },
+  { title: "體毛出現", desc: "私密處或腋下開始長出細細軟軟的毛髮。" },
+  { title: "食量與睡眠變大", desc: "最近常覺得肚子很容易餓、食量變大，或是變得比以前愛睡覺。" },
+  { title: "胸部出現硬塊或脹痛", desc: "摸到乳暈下方有小小的硬塊（乳芽），或碰觸時有點脹痛感。" },
+  { title: "胸前微凸", desc: "穿貼身衣服時，覺得胸前比以前稍微突出一點。" },
+  { title: "出現分泌物", desc: "內褲上開始出現透明或乳白色的分泌物（白帶）。" },
+  { title: "初經報到", desc: "已經來了人生中的第一次月經。" }
+];
+
+const mindQuestions = [
+  { title: "情緒像天氣", desc: "有時候會沒來由地覺得煩躁、委屈或想發脾氣，連自己都不知道為什麼。" },
+  { title: "在意別人的眼光", desc: "出門前會照鏡子，開始很在意自己的長相、髮型、身高或體重。" },
+  { title: "需要自己的空間", desc: "不想什麼事都跟爸媽報告，希望房間門可以關起來，擁有自己的小秘密。" },
+  { title: "不想被當小孩", desc: "大人用對待小朋友的語氣說話或管教時，心裡會覺得很反感、想頂嘴。" },
+  { title: "朋友變得很重要", desc: "比起聽爸媽的建議，更在意好朋友的想法，也很害怕被班上的小團體排擠。" },
+  { title: "容易感到害羞或尷尬", desc: "在異性同學或大人面前，突然變得比較容易害羞、不自在。" },
+  { title: "對情感產生好奇", desc: "會特別注意班上某位順眼的同學，或對「喜歡一個人」是什麼感覺產生好奇。" },
+  { title: "常覺得被誤解", desc: "有時候覺得爸媽或老師根本不懂自己在想什麼，寧願把心事藏在心裡或寫下來。" },
+  { title: "開始思考未來與自我", desc: "偶爾會想「我是一個怎樣的人」、「我以後想做什麼」，對自己有更多想法。" }
+];
+
+let currentGender = '';
+
+function renderQuestions(list, containerId, prefix) {
+  const container = document.getElementById(containerId);
+  container.innerHTML = list.map((q, idx) => `
+    <label class="q-item">
+      <input type="checkbox" name="${prefix}" value="${idx}">
+      <div class="q-text">
+        <span class="q-title">${idx + 1}. ${q.title}：</span>${q.desc}
+      </div>
+    </label>
+  `).join('');
+}
+
+function selectGender(gender) {
+  currentGender = gender;
+  document.querySelectorAll('.gender-btn').forEach(btn => btn.classList.remove('active'));
+  document.querySelector(`.gender-btn.${gender}`).classList.add('active');
+  
+  const bodyTitle = document.getElementById('body-title');
+  bodyTitle.className = `section-title title-${gender}`;
+  bodyTitle.textContent = gender === 'boy' ? '第一部分：男生的身體訊號（生理自評 9 題）' : '第一部分：女生的身體訊號（生理自評 9 題）';
+  
+  renderQuestions(gender === 'boy' ? boyQuestions : girlQuestions, 'body-questions', 'body');
+  renderQuestions(mindQuestions, 'mind-questions', 'mind');
+  
+  document.getElementById('quiz-area').classList.add('visible');
+  document.getElementById('result-area').style.display = 'none';
+}
+
+function calculateResult() {
+  const bodyCount = document.querySelectorAll('input[name="body"]:checked').length;
+  const mindCount = document.querySelectorAll('input[name="mind"]:checked').length;
+
+  document.getElementById('body-score-badge').textContent = `身體變化：符合 ${bodyCount} / 9 項`;
+  let bodyText = "";
+  if (bodyCount <= 1) {
+    bodyText = "🌱 【蓄勢待發期】你的身體還在準備階段喔！每個人的「發育時鐘」時間表都不一樣，不需要跟同學比較。現在只要保持均衡飲食、多運動和充足睡眠，身體很快就會啟動長大開關！";
+  } else if (bodyCount <= 4) {
+    bodyText = "🌿 【青春啟動期】恭喜你！你的身體已經正式按下「長大開關」，正在慢慢變成大人囉！這段時間食量變大、容易想睡覺都是正常的，記得多補充蛋白質與鈣質，把握長高的黃金期！";
+  } else {
+    bodyText = "🌳 【快速成長期】你的身體正在經歷明顯的蛻變！面對流汗、出油或私密處的新變化，只要每天做好清潔保養、準備好適合的貼身用品，就能自信又舒服地享受長大的過程。";
+  }
+  document.getElementById('body-feedback').textContent = bodyText;
+
+  document.getElementById('mind-score-badge').textContent = `心理變化：符合 ${mindCount} / 9 項`;
+  let mindText = "";
+  if (mindCount <= 2) {
+    mindText = "☀️ 【純真自在期】你的心情目前還算平穩，保有許多童年的單純與快樂，遇到事情也能用比較輕鬆的角度看待，這是很棒的狀態喔！";
+  } else if (mindCount <= 5) {
+    mindText = "🌤️ 【心智升級期】你的大腦和想法正在快速升級！開始想要有自己的空間、在意朋友的看法，這些都是邁向獨立的必經過程，不需要覺得自己很奇怪。";
+  } else {
+    mindText = "🌈 【豐富小劇場期】你最近內心有很多細膩的感受與想法，有時候可能會覺得煩躁或不被理解。試著用寫日記、畫畫、運動，或找信任的大人聊聊，幫自己的情緒找個出口吧！";
+  }
+  document.getElementById('mind-feedback').textContent = mindText;
+
+  const resultArea = document.getElementById('result-area');
+  resultArea.style.display = 'block';
+  resultArea.scrollIntoView({ behavior: 'smooth' });
+}
+
+function resetQuiz() {
+  document.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.checked = false);
+  document.getElementById('result-area').style.display = 'none';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+
+</body>
+</html>
